@@ -21,7 +21,8 @@ are unchanged. In particular a contained duplicate box can be exempt from box
 FP under the chosen policy while its duplicate exact text remains a text FP.
 Directional exemption behavior is tested explicitly.
 
-GitHub Actions runs the suite and CLI help on Python 3.9 and 3.12 with read-only
+GitHub Actions pins Ubuntu 24.04 (Ubuntu 26.04 has no setup-python build for
+Python 3.9) and runs the suite and CLI help on Python 3.9 and 3.12 with read-only
 repository permissions. Provider credentials are unnecessary. A passing CPU
 suite does not establish CUDA compatibility, live provider/model availability,
 private source coverage or extraction accuracy.
