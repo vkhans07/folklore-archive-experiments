@@ -6,3 +6,18 @@ __pycache__/
 .env
 .env.*
 !.env.example
+finetuning/local/
+
+# Private source data, provider payloads, and generated artifacts
+/JSONs/
+/outputs/
+/SAVED_RESULTS_*.json
+finetuning/rask/verification/
+.aws/
+*.pem
+*.key
+*.safetensors
+*.pt
+*.pth
+.DS_Store
+.idea/

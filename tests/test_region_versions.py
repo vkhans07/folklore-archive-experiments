@@ -42,16 +42,16 @@ class RegionVersionTests(unittest.TestCase):
 
     def test_evaluation_selects_v3_even_when_v1_run_is_newer(self):
         prepared = {"doc_id": DOC["doc_id"], "source_pdf": DOC["pdf"],
-                    "pdf_sha256": file_sha(ROOT / DOC["pdf"]),
+                    "pdf_sha256": "synthetic-pdf-hash",
                     "pages": [{"page_num": 0, "words": []}]}
-        refs, _, _ = load_references([DOC], {DOC["doc_id"]: prepared})
+        refs = {DOC["doc_id"]: [{"page_num": 0, "label": "folklore_item", "text": "Synthetic tale", "bbox": [.1,.1,.4,.4], "annotation_id": "synthetic-%s" % i} for i in range(19)]}
         annotation = {k: refs[DOC["doc_id"]][0][k] for k in ("page_num", "label", "text", "bbox")}
         raw = {"model": "fake-model", "content": [{"type": "text", "text": json.dumps({"annotations": [annotation]})}],
                "stop_reason": "end_turn", "usage": {"input_tokens": 1, "output_tokens": 1}}
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory)
             write_json(output / "inputs" / (Path(DOC["doc_id"]).stem + ".json"), prepared)
-            with patch.object(prediction, "OUTPUT", output), patch.object(prediction, "model_settings", return_value=CONFIG), \
+            with patch.object(prediction, "file_sha", side_effect=lambda path: "synthetic-pdf-hash" if Path(path).suffix == ".pdf" else file_sha(path)), patch.object(prediction, "OUTPUT", output), patch.object(prediction, "model_settings", return_value=CONFIG), \
                  patch.object(prediction, "manifest", return_value=[DOC]), \
                  patch.dict(os.environ, {"ANTHROPIC_API_KEY": "fake-test-key"}), \
                  patch.object(prediction, "request_anthropic_direct", return_value=(raw, 0.1, None, 1)) as provider:
@@ -62,7 +62,7 @@ class RegionVersionTests(unittest.TestCase):
                 self.assertEqual(read_json(paths["regions_v3"])["prompt_version"], "regions_v3")
                 self.assertEqual(read_json(paths["regions_v3"].parent / "predictions.json")["annotations"], [annotation])
             os.utime(paths["regions_v1"], (2000000000, 2000000000))
-            with patch.object(evaluation, "OUTPUT", output), patch.object(evaluation, "render_overlays") as render, \
+            with patch.object(evaluation, "load_references", return_value=(refs, [], {})), patch.object(evaluation, "OUTPUT", output), patch.object(evaluation, "render_overlays") as render, \
                  patch.object(evaluation, "model_settings", return_value=CONFIG):
                 rows = evaluation.evaluate("development", DOC["doc_id"], "test", "regions_v3")
                 self.assertEqual(len(rows), 1)
@@ -72,7 +72,7 @@ class RegionVersionTests(unittest.TestCase):
             folder = output / "evaluation/development/regions_v3"
             self.assertTrue((folder / "per_document.json").exists())
             self.assertFalse((output / "evaluation/development/per_document.json").exists())
-            with patch.object(reporting, "OUTPUT", output):
+            with patch.object(reporting, "OUTPUT", output), patch.object(reporting, "model_settings", return_value=CONFIG):
                 aggregate = reporting.report("development", "regions_v3")
                 self.assertEqual(aggregate[0]["box_tp"], 1)
                 altered = read_json(folder / "per_document.json")
@@ -95,7 +95,7 @@ class RegionVersionTests(unittest.TestCase):
             path = output / "evaluation" / "development" / "regions_v4" / "per_document.json"
             write_json(path, [{"model_alias": "test", "prompt_sha256": prompt_fingerprint("regions", "regions_v4")["system_prompt_sha256"],
                                "request_completed": False, "transport_failure": True}])
-            with patch.object(reporting, "OUTPUT", output):
+            with patch.object(reporting, "OUTPUT", output), patch.object(reporting, "model_settings", return_value=CONFIG):
                 row = reporting.report("development", "regions_v4")[0]
             self.assertEqual(row["request_completed"], 0)
             self.assertIsNone(row["text_f1"])

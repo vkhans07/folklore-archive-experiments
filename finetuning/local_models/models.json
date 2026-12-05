@@ -1,0 +1,7 @@
+{
+  "models": [
+    {"alias": "phi4_mini_3_8b", "id": "microsoft/Phi-4-mini-instruct", "revision": "cfbefacb99257ffa30c83adab238a50856ac3083", "company": "Microsoft", "parameters_billions": 3.8, "context_limit": 131072},
+    {"alias": "qwen3_8b", "id": "Qwen/Qwen3-8B", "revision": "b968826d9c46dd6066d109eabc6255188de91218", "company": "Alibaba/Qwen", "parameters_billions": 8.2, "context_limit": 131072, "enable_thinking": false, "long_context_rope": {"rope_type": "yarn", "factor": 4.0, "original_max_position_embeddings": 32768}},
+    {"alias": "mistral_nemo_12b", "id": "mistralai/Mistral-Nemo-Instruct-2407", "revision": "04d8a90549d23fc6bd7f642064003592df51e9b3", "company": "Mistral AI / NVIDIA", "parameters_billions": 12.0, "context_limit": 131072}
+  ]
+}

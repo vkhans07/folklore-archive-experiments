@@ -2,7 +2,7 @@
 
 ## Current results saved
 
-All 20 v3 archive outputs, their run metadata, the prompt template/schema/lock, and the review findings are bundled in [`SAVED_RESULTS_ARCHIVE_V3_NO_BOUNDING_BOXES_ALL_20_OUTPUTS_2026-10-19.json`](../SAVED_RESULTS_ARCHIVE_V3_NO_BOUNDING_BOXES_ALL_20_OUTPUTS_2026-10-19.json). The exported archive objects were checked against all 20 original `archive.json` files. This is a snapshot of the archive run, not a region-prediction result.
+All 20 v3 archive outputs, their run metadata, the prompt template/schema/lock, and the review findings are bundled in `SAVED_RESULTS_ARCHIVE_V3_NO_BOUNDING_BOXES_ALL_20_OUTPUTS_2026-10-19.json` (private local artifact; see docs/data.md). The exported archive objects were checked against all 20 original `archive.json` files. This is a snapshot of the archive run, not a region-prediction result.
 
 ## Minimum change: select the existing regions task
 

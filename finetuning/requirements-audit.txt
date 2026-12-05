@@ -1,0 +1,5 @@
+# Local corpus audit; no model weights or inference service required.
+PyMuPDF==1.26.5
+Pillow==11.3.0
+scikit-learn==1.6.1
+tokenizers==0.22.2

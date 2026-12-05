@@ -12,14 +12,14 @@ class SettingsTests(unittest.TestCase):
         with patch.dict(os.environ, {}, clear=True), patch("folklore_eval.settings.load_dotenv"):
             config = model_settings()
             self.assertEqual(config["models"]["sonnet"]["id"], "claude-sonnet-5-5")
-            self.assertEqual(config["models"]["haiku"]["location"], "global")
+            self.assertEqual(config["models"]["haiku"]["provider"], "anthropic_direct")
             self.assertEqual(config["generation"]["max_tokens"], 16384)
 
-    def test_shell_overrides_dotenv_and_model_specific_location_wins(self):
-        with patch.dict(os.environ, {"FOLKLORE_VERTEX_LOCATION": "europe", "FOLKLORE_SONNET_LOCATION": "global", "FOLKLORE_HAIKU_MODEL": "test-model", "FOLKLORE_MAX_TOKENS": "2000", "FOLKLORE_TEMPERATURE": "0.25"}, clear=True):
+    def test_shell_overrides_provider_models_generation_and_thinking(self):
+        with patch.dict(os.environ, {"FOLKLORE_GEMINI_FLASH_THINKING_LEVEL": "high", "FOLKLORE_HAIKU_MODEL": "test-model", "FOLKLORE_MAX_TOKENS": "2000", "FOLKLORE_TEMPERATURE": "0.25"}, clear=True):
             config = model_settings()
-            self.assertEqual(config["models"]["sonnet"]["location"], "global")
-            self.assertEqual(config["models"]["haiku"]["location"], "europe")
+            self.assertEqual(config["models"]["sonnet"]["provider"], "anthropic_direct")
+            self.assertEqual(config["models"]["gemini_flash"]["thinking_level"], "high")
             self.assertEqual(config["models"]["haiku"]["id"], "test-model")
             self.assertEqual(config["generation"], {"max_tokens": 2000, "temperature": 0.25})
 

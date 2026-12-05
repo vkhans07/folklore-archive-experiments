@@ -58,10 +58,10 @@ class ArchiveContractTests(unittest.TestCase):
         doc_id = "00003_Legend_Vietnam__38.pdf"
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory)
-            prepared = {"doc_id": doc_id, "source_pdf": SOURCE, "pdf_sha256": file_sha(ROOT / SOURCE), "pages": [{"page_num": 0, "words": []}]}
+            prepared = {"doc_id": doc_id, "source_pdf": SOURCE, "pdf_sha256": "synthetic-pdf-hash", "pages": [{"page_num": 0, "words": []}]}
             write_json(output / "inputs" / (Path(doc_id).stem + ".json"), prepared)
             raw = {"model": "claude-sonnet-5-5", "content": [{"type": "text", "text": json.dumps(archive_record())}], "stop_reason": "end_turn", "usage": {"input_tokens": 1, "output_tokens": 2}}
-            with patch.dict(os.environ, {"GOOGLE_CLOUD_PROJECT": "test-project"}), patch("folklore_eval.predict.OUTPUT", output), patch("folklore_eval.predict.request_vertex", return_value=(raw, 0.1, None, 1)):
+            with patch.dict(os.environ, {"ANTHROPIC_API_KEY": "fake-test-key"}), patch("folklore_eval.predict.file_sha", side_effect=lambda path: "synthetic-pdf-hash" if Path(path).suffix == ".pdf" else file_sha(path)), patch("folklore_eval.predict.OUTPUT", output), patch("folklore_eval.predict.request_anthropic_direct", return_value=(raw, 0.1, None, 1)):
                 result = predict(doc_id, "sonnet", "development", target="archive")
             run_path = Path(result[0]["run"])
             self.assertTrue(read_json(run_path)["schema_compliant"])

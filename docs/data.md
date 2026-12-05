@@ -1,0 +1,125 @@
+# Data, provenance and publication boundaries
+
+## The available datasets
+
+| Dataset | Snapshot and role |
+|---|---|
+| Five benchmark PDFs | Ten pages, 104 active region references across 20 labels; repeatedly used for development |
+| Mongo archive export | 498 records / 496 distinct PDF paths; database labels are not independently verified gold |
+| Recovered object-store PDFs | 214 actual PDFs / 560 pages, concentrated in three source folders |
+| Exact Mongo source matches | Only 11 of the 496 distinct requested source paths recovered in the audited snapshot |
+| Distillation selection | 24 sources; 23 structurally valid generated outputs / 517 regions |
+| Silver student split | 19 training sources / 424 regions; four generated-validation sources / 93 regions |
+
+These describe the December 4, 2026 audited snapshots, not live database totals.
+Some .pdf-named root objects are XML scan manifests, not PDFs. A large 182-page
+bundle and item PDFs have duplicate/overlapping content. Filenames, sizes and
+extensions alone do not establish source identity.
+
+## Private layout
+
+```text
+JSONs/                           benchmark PDFs + annotation export(s)
+outputs/inputs/                  benchmark OCR preparation
+outputs/runs/                    API requests/responses and status
+outputs/evaluation/              reference scoring and overlays
+finetuning/local/source/         Mongo export, conventionally archive.jsonl
+finetuning/local/pdfs/           exact matched source downloads
+finetuning/local/source-candidates/  additional recovered PDFs
+finetuning/local/prepared/       normalized records, frozen grouped split, reports
+finetuning/local/corpus-audit/   page/source audit and review queue
+finetuning/local/open_models/   inference bundles and open-model outputs
+finetuning/local/classification-pilot*/  classification datasets/adapters/results
+finetuning/local/distillation-v1/  teacher budget, silver data, students and audits
+```
+
+All these paths are ignored. Public reports name artifact paths so authorized
+researchers can locate them; those links are not public data downloads.
+
+## Authorized source retrieval
+
+Keep credentials in a named AWS profile. The endpoint is S3-compatible storage;
+do not assume the default AWS S3 endpoint or infer a Wasabi configuration from
+an old backend name. Configure access outside the repository, then set explicit
+nonsecret parameters for your authorized deployment:
+
+```bash
+export ARCHIVE_EXPORT="$PWD/finetuning/local/source/archive.jsonl"
+export ARCHIVE_BUCKET="YOUR_BUCKET"
+export ARCHIVE_ENDPOINT="https://YOUR_S3_ENDPOINT"
+export ARCHIVE_REGION="YOUR_SIGNING_REGION"
+export ARCHIVE_PROFILE="YOUR_NAMED_PROFILE"
+
+python -m finetuning.download_pdfs --export "$ARCHIVE_EXPORT" \
+  --bucket "$ARCHIVE_BUCKET" --endpoint-url "$ARCHIVE_ENDPOINT" \
+  --region "$ARCHIVE_REGION" --profile "$ARCHIVE_PROFILE" --limit 1 --dry-run
+```
+
+Dry-run plans keys without accessing S3. Remove --dry-run to retrieve one PDF,
+verify it, then deliberately raise --limit. --inventory accepts a saved JSON
+array whose rows include key; it filters to exact known keys and records missing
+ones. The downloader validates parsing and records hashes. It does not create
+buckets, identities or credentials. It downloads export-referenced keys, not
+all unrelated item candidates in a bucket. The historical additional candidate
+snapshot was inventoried/retrieved separately; restore that authorized snapshot
+before rerunning the corpus audit. There is no general Mongo connection/export
+CLI in this repository; obtaining a JSONL export is an external prerequisite.
+
+## Build and inspect
+
+```bash
+python -m finetuning.pipeline build --export "$ARCHIVE_EXPORT"
+python -m finetuning.pipeline baseline
+
+# Optional: incorporate exact source PDFs where available.
+python -m finetuning.pipeline build --export "$ARCHIVE_EXPORT" \
+  --pdf-root finetuning/local/pdfs --out finetuning/local/prepared-with-pdfs
+
+# Requires source-candidates/, prepared benchmark inputs and local tokenizer assets.
+python -m finetuning.corpus_audit
+python -m finetuning.benchmark_input_audit
+```
+
+Some research scripts use fixed local artifact paths rather than CLI arguments.
+Read their constants before regenerating a snapshot; preserve the frozen inputs
+and hashes used by an existing run. The corpus audit's tokenizer lookup and
+benchmark preparation dependencies are described in [training.md](training.md).
+
+The 498-record split has 398 train / 50 validation / 50 test examples, grouped
+using collector/source/text relationships. It is a newly constructed candidate
+split: original handoff membership was unavailable. Classification uses only
+train/validation; the 50-record archive test partition remains unscored.
+
+The separate silver split groups source components and exact normalized teacher-
+extracted collector names, excluding generic self references. Alias/duplicate
+misses remain possible. Its validation labels are generated by the teacher;
+agreement with them is not independent accuracy. Never conflate the four-source
+silver validation set with the five-source development benchmark.
+
+## Why full archive SFT remains withheld
+
+Cleaned Mongo text often omits header fields available only in the source PDF.
+Missing evidence is not evidence that a target name/date/address is null.
+Most corresponding PDFs are absent, target-label provenance is unverified, and
+some records share a PDF with ambiguous item-level targets. The pipeline checks
+these issues and withholds full-record candidate SFT. The classification pilot
+is explicitly restricted to cleaned-text tasks; region distillation uses actual
+available source words and generated region targets.
+
+## Publishing and reference changes
+
+Raw archive data can contain names, street addresses and other personal details.
+API artifacts, source-linked review pages, trained adapters and exported datasets
+stay outside the public tree. Aggregate reports avoid those details. No code
+license is a license to redistribute source documents or publisher weights.
+
+The December publication removes formerly tracked raw data from the current tip
+while preserving local copies. It does not rewrite historical commits: old Git
+history can still contain previously published data. Removing that history or
+changing repository visibility would be a separate operation.
+
+References are loaded by annotation ID, byte-identical exports are ingested once,
+soft-deleted rows are excluded, and integrity counts are checked. Review flags
+never silently edit gold. A reference correction needs provenance, an explicit
+new contract/snapshot identity and reevaluation under that identity. Suspect
+OCR and debatable speaker attribution are retained as review issues.

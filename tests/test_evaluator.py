@@ -18,10 +18,17 @@ class EvaluationTests(unittest.TestCase):
         self.assertEqual(result["box_f1"], 1)
         self.assertEqual(result["box_matched_char_edit_total"], 0)
 
-    def test_duplicate_prediction_is_false_positive(self):
+    def test_duplicate_text_is_false_positive_but_equal_box_gets_containment_exemption(self):
         result = score_document([row()], [row(), row()])
         self.assertEqual((result["text_tp"], result["text_fp"], result["text_fn"]), (1, 1, 0))
-        self.assertEqual((result["box_tp"], result["box_fp"], result["box_fn"]), (1, 1, 0))
+        self.assertEqual((result["box_tp"], result["box_fp"], result["box_fn"]), (1, 0, 0))
+
+    def test_containment_exemption_is_directional(self):
+        ref=row(box=[.2,.2,.4,.4])
+        contained=score_document([ref],[row(box=[.21,.21,.25,.25])])
+        oversized=score_document([ref],[row(box=[.1,.1,.8,.8])])
+        self.assertEqual((contained['box_tp'],contained['box_fp'],contained['box_fn']),(0,0,1))
+        self.assertEqual((oversized['box_tp'],oversized['box_fp'],oversized['box_fn']),(0,1,1))
 
     def test_missing_extra_and_wrong_text(self):
         refs = [row(), row(text="Second", box=[0.5, 0.5, 0.8, 0.8])]

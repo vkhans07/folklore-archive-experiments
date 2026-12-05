@@ -86,7 +86,7 @@ Pricing sources: [Gemini API pricing](https://ai.google.dev/gemini-api/docs/pric
 
 ## Current files
 
-- [v4 model-wide summary](outputs/evaluation/evaluation/regions_v4/model_summary.md)
-- [v4 per-document results](outputs/evaluation/evaluation/regions_v4/per_document.csv)
-- [v4 aggregate metrics](outputs/evaluation/evaluation/regions_v4/aggregate.csv)
-- [v4 box overlay gallery](outputs/evaluation/evaluation/regions_v4/index.html)
+- v4 model-wide summary (private local artifact; see docs/data.md)
+- v4 per-document results (private local artifact; see docs/data.md)
+- v4 aggregate metrics (private local artifact; see docs/data.md)
+- v4 box overlay gallery (private local artifact; see docs/data.md)
