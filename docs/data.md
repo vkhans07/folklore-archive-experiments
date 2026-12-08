@@ -123,3 +123,14 @@ soft-deleted rows are excluded, and integrity counts are checked. Review flags
 never silently edit gold. A reference correction needs provenance, an explicit
 new contract/snapshot identity and reevaluation under that identity. Suspect
 OCR and debatable speaker attribution are retained as review issues.
+
+
+## Reserved independent-review pool (December 7)
+
+finetuning/local/reserved_review_sources.json records 12 unscored PDF hashes and
+source components (five Syria, five Taiwan, two Ukraine; 23 pages). The companion
+review-candidates-v1/ manifest, previews and draft questions remain private. No
+model labels/predictions have been created there. These are not yet qualified
+gold/test data: collector aliases, OCR quality, annotation consistency and the
+masking rubric need independent review. All future data/demo builders must
+exclude the reservation; existing frozen v1 experiments are already disjoint.

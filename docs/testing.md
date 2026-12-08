@@ -7,7 +7,7 @@ python -m pip install -e '.[dev]'
 python -m unittest discover -s tests -v
 ```
 
-The current suite has 59 tests. It uses synthetic data, temporary directories
+The current suite has 62 tests. It uses synthetic data, temporary directories
 and mocked provider adapters, not archive PDFs, Mongo/S3 access, model downloads,
 API inference or GPUs. Tests cover archive/schema contracts, prompt locks and
 routing, settings overrides, provider error/retry behavior, matching, data splits,

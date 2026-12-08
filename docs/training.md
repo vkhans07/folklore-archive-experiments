@@ -230,3 +230,30 @@ The final command needs the specific saved five-document 32B control/sensitivity
 outputs. Its content-first merge rescoring does not retrain a model or change
 the original reference contract. Check input/dataset/runner hashes and finite
 loss, verify reload, and confirm GPU processes exit before reporting completion.
+
+
+## Content-first prompt and composition follow-up
+
+See [prompt_pilot/README.md](../finetuning/prompt_pilot/README.md) for the complete
+December 7 workflow. It freezes reference-free revised zero/two-shot requests,
+a minimal old-prompt/analysis-merge control, and a coarse-label version of the
+same silver training split. It also composes completed generalist/specialist
+spans and reserves unscored source candidates for later independent review.
+
+    python -m finetuning.prompt_pilot.prepare
+    python -m finetuning.prompt_pilot.prepare_minimal
+    python -m finetuning.prompt_pilot.prepare_coarse_student
+    # Stage the documented runners/data; keep model references on the workstation.
+    # Copy finished result directories back before local scoring.
+    python -m finetuning.prompt_pilot.score
+    python -m finetuning.prompt_pilot.score --root finetuning/local/prompt-minimal-v1
+    python -m finetuning.prompt_pilot.collect_coarse
+    python -m finetuning.prompt_pilot.score --root finetuning/local/layout-coarse-v1
+    python -m finetuning.prompt_pilot.hybrid
+    python -m finetuning.prompt_pilot.score --root finetuning/local/hybrid-v1
+
+The prompt runner supports bounded sharing of a previously inspected GPU with
+45% process allocation; this differs from the older launcher's idle-GPU check.
+Check actual headroom and ownership first and never interrupt unrelated jobs.
+Results were not universally better; retain the old components and all failures.
+The candidate reservation must stay out of later prompt/training selection.

@@ -111,3 +111,33 @@ student yet. No comprehensive PII-filter reliability estimate. No arbitrary
 long-context or full-precision training capacity. Original archive test examples
 remain unscored. Better next experiments use reviewed, diverse examples and a
 clearer reduced contract, retaining person-information coverage as its own goal.
+
+## December 7 follow-up: prompt controls, coarse student and hybrid
+
+[Completed follow-up report](../reviews/progress_2026_12_07.md): 27 paired/control
+14B requests, a fresh small-student checkpoint, source-only component composition
+and an unscored review reservation. All comparisons use the same content-first
+analysis-merged source-word view unless stated otherwise.
+
+| Candidate | Development role F1 |
+|---|---:|
+| Earlier 14B fine predictions, projected to merged roles | 67.04% |
+| Minimal merged-label prompt | 57.00% |
+| Rule-rich revised zero-shot | 55.51% |
+| Revised two-shot | 37.49% (one invalid long-document response) |
+| Original fine-trained LayoutLM, projected | 66.81% |
+| Fresh coarse-trained LayoutLM | 57.02% |
+| Original 32B | 80.18% |
+| 32B plus old specialist person fields | 81.07% |
+
+The coarse student's generated-validation agreement improved from 71.43% to
+79.84% while development performance declined: four generated-validation sources
+are not an adequate generalization bar. Both native coarse generation and coarse
+training can regress even though collapsing labels after prediction improves the
+scoring view. Keep fine internal provenance and simplify outward labels for now.
+
+The hybrid's main benefit is annotated name/address recall, 69.23% to 93.85%, not
+a dramatic role-F1 gain or demonstrated production privacy filtering. Twelve
+additional PDFs/23 pages are reserved as unlabeled review candidates, not a
+qualified test set. Future training and demonstrations must respect that private
+reservation before independent labels and collector checks are finalized.

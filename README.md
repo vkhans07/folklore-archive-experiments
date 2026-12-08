@@ -20,6 +20,7 @@ All numbers below are development results, not held-out test estimates.
 | Compact word-ID teacher protocol | 86.2% word-label F1; about 59% lower estimated API cost than coordinate output | Comparable quality in a paired five-document run |
 | Qwen3-32B NF4, zero-shot | 65.5% word-label F1; all five outputs valid with sufficient answer budget | Strongest local Qwen condition tested |
 | Qwen3-14B NF4, zero-shot | 53.7% word-label F1 | Fits on one L40S; below 32B |
+| 32B + small person-field specialist | 81.1% merged-role F1; 93.8% annotated name/address recall | Post-hoc composition of saved predictions, pending independent validation |
 | 32B content-first audit | 80.2% source-word role F1 after merging teller/collector analysis | Rescoring the same outputs, not additional training; teacher is 97.1% under this view |
 | Small LayoutLM distilled student | 48.2% word-label F1 after 19 generated training documents | Reliable formatting, substantial remaining semantic errors |
 | Qwen3-8B region distillation | 18.4% end-to-end word-label F1 | Regression from repetition/over-fragmentation and generation cutoffs |
@@ -30,7 +31,8 @@ longest source, combined with four completed 4,096-token control outputs. Both
 fixed-budget and expanded-budget results are retained. Peak allocated GPU memory
 was about 16 GiB for 14B and 28 GiB for 32B on separate L40S GPUs using NF4;
 full-precision inference or training capacity has not been established by this.
-See [experiment results and comparison limits](docs/experiments.md).
+See [experiment results and comparison limits](docs/experiments.md) and the
+[December 7 completed experiments and next steps](reviews/progress_2026_12_07.md).
 
 The latest audit prioritizes role assignment, original/translation distinctions,
 collection context and person information over exact rectangles. Name/address
@@ -54,8 +56,7 @@ python -m folklore_eval --help
 ```
 
 These tests use synthetic fixtures, mocked providers and temporary directories.
-They require no API keys, private archive files, downloads or GPUs. The initial
-publish check passes 59 tests. GitHub Actions runs the same suite on Python 3.9
+They require no API keys, private archive files, downloads or GPUs. The current suite has 62 tests. GitHub Actions runs the same suite on Python 3.9
 and 3.12. Installation itself downloads dependencies from package indexes.
 
 For real inference, copy .env.example to .env and populate only the provider keys
@@ -76,6 +77,7 @@ provider availability. See [setup and credentials](docs/setup.md).
 | finetuning/local_models/ | Open-weight model download, inference, reasoning/precision ablations and evaluation |
 | finetuning/classification/ | Qwen QLoRA pilots for three cleaned-text classification outputs |
 | finetuning/distillation/ | Teacher labels, structural gate, grouped silver split, students and content-first audit |
+| finetuning/prompt_pilot/ | Controlled prompt variants, coarse-student check, hybrid composition and reserved review pool |
 | finetuning/rask/ | Isolated CUDA environment setup and smoke/reload verification |
 | tests/ | Synthetic, credential-free regression tests |
 | reviews/ | Dated aggregate findings and limitations |

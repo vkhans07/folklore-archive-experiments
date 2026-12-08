@@ -85,3 +85,18 @@ Dataset/model/runner hashes identify experiments, not just folder names. Private
 artifacts preserve raw outputs, unsuccessful attempts, source linkage and usage.
 Offline inference and disabled telemetry reduce accidental transfers but do not
 substitute for reviewing the files staged to a server.
+
+
+## Controlled follow-up and component composition
+
+finetuning/prompt_pilot/ freezes revised zero/two-shot and minimal-merge controls,
+compares a native coarse-label student against the fine-trained model after
+projection, and composes generalist content with specialist person spans. Its
+common scorer reads references only on the workstation. It records complete vs
+partial matrix coverage and schema-limit diagnostics without repairing failed
+outputs. Reserve-review preparation creates only an unlabeled candidate manifest,
+previews and draft questions; it does not create a final annotation project.
+
+The December 7 results support retaining fine internal evidence and projecting
+analysis labels downstream. Composition is an offline research prototype with
+source identity checks, not an already deployed inference/redaction service.
