@@ -141,3 +141,7 @@ a dramatic role-F1 gain or demonstrated production privacy filtering. Twelve
 additional PDFs/23 pages are reserved as unlabeled review candidates, not a
 qualified test set. Future training and demonstrations must respect that private
 reservation before independent labels and collector checks are finalized.
+
+## December 9 expanded results
+
+The [expanded 32B student](../reviews/distillation_expansion_2026_12_08.md) reached 95.41% pooled merged-role F1 on five development PDFs and 84.04% agreement with teacher labels on 35 validation PDFs. The [six-document mode challenge](../reviews/mode_suite_2026_12_09.md) records how an invalid word range affected the apparent difficulty gap. The [storage inventory](../reviews/storage_inventory_2026_12_09.md) accounts for all 3,671 objects and documents what is needed for a larger independent evaluation. See the [presentation brief](presentation-brief.md) for architecture, costs and interpretation.

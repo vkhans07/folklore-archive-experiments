@@ -26,6 +26,7 @@ def main():
     ap=argparse.ArgumentParser()
     ap.add_argument('--phase',choices=['benchmark','corpus'],required=True)
     ap.add_argument('--doc')
+    ap.add_argument('--workers',type=int,choices=range(1,9),default=3)
     args=ap.parse_args()
     model_settings()
     bundle=json.loads((OUT/'bundle.json').read_text())
@@ -48,6 +49,8 @@ def main():
               'contents':[{'role':'user','parts':[{'text':user}]}],
               'generationConfig':{'maxOutputTokens':bundle.get('teacher_max_output_tokens',32768),'responseMimeType':'application/json',
                                   'thinkingConfig':{'thinkingLevel':bundle['teacher_thinking_level']}}}
+        if 'teacher_temperature' in bundle:
+            body['generationConfig']['temperature']=bundle['teacher_temperature']
         identity=hashlib.sha256(json.dumps({'model':bundle['teacher_model'],'body':body},sort_keys=True).encode()).hexdigest()
         if path.exists():
             old=json.loads(path.read_text())
@@ -60,7 +63,7 @@ def main():
         reserve=((count*1.1+100)*.75+65536*3.75)/1e6
         with mutex:
             if identity in ledger['entries']:raise ValueError('Uncertain prior request: inspect ledger before retry')
-            if sum(x['accounted_usd'] for x in ledger['entries'].values())+reserve>10:
+            if sum(x['accounted_usd'] for x in ledger['entries'].values())+reserve>ledger['cap_usd']:
                 raise ValueError('Teacher budget cap reached')
             ledger['entries'][identity]={'status':'reserved','accounted_usd':reserve,'doc_id':doc['doc_id'],'condition':condition,'phase':args.phase}
             save(ledger_path,ledger)
@@ -105,7 +108,7 @@ def main():
         record['latency_seconds']=round(time.monotonic()-started,3)
         save(path,record)
         print(json.dumps({k:record.get(k) for k in ['phase','condition','doc_id','structural_evidence_valid','annotation_count','latency_seconds','estimated_usd_at_published_rates','error_type']}),flush=True)
-    with ThreadPoolExecutor(max_workers=3) as pool:
+    with ThreadPoolExecutor(max_workers=args.workers) as pool:
         list(pool.map(call,tasks))
 
 
